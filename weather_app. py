@@ -1,0 +1,39 @@
+import requests
+
+def get_weather(lat, lon):
+    url = (
+        "https://api.open-meteo.com/v1/forecast"
+        f"?latitude={lat}&longitude={lon}"
+        "&current=temperature_2m,relative_humidity_2m,wind_speed_10m"
+    )
+
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+
+        data = response.json()
+        weather = data["current"]
+
+        print("\nCurrent Weather Details")
+        print("Temperature:", weather["temperature_2m"], "°C")
+        print("Humidity:", weather["relative_humidity_2m"], "%")
+        print("Wind Speed:", weather["wind_speed_10m"], "km/h")
+
+    except requests.exceptions.RequestException as e:
+        print("Internet Error:", e)
+
+
+try:
+    lat = float(input("Enter latitude: "))
+    lon = float(input("Enter longitude: "))
+
+    if not (-90 <= lat <= 90):
+        raise ValueError("Invalid latitude")
+
+    if not (-180 <= lon <= 180):
+        raise ValueError("Invalid longitude")
+
+except ValueError:
+    print("Please enter valid numbers!")
+else:
+    get_weather(lat, lon)
